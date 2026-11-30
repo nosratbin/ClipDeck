@@ -16,7 +16,6 @@
   <a href="#what-it-does">What it does</a> ·
   <a href="#features">Features</a> ·
   <a href="#requirements">Requirements</a> ·
-  <a href="#build-and-install">Build</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="#roadmap">Roadmap</a> ·
@@ -57,42 +56,6 @@ Every copy from any app lands in local history instantly — screen off, app kil
 - [Vector](https://github.com/JingMatrix/Vector) (an LSPosed fork) with libxposed API 101/102. A classic Xposed entry point ships in the same APK as a fallback.
 - JDK 21, Android SDK and `adb` on your `PATH`.
 - A working `su` shell for the optional auto-paste, bubble overlay and live status checks. Capture itself does not need root shell access from the app.
-
-## Build and install
-
-Set the toolchain, point `android/local.properties` at your SDK, then build:
-
-```powershell
-$env:JAVA_HOME="D:\devtools\jdk21"
-$env:ANDROID_HOME="D:\devtools\android-sdk"
-
-# android/local.properties (gitignored):
-# sdk.dir=D\:/devtools/android-sdk
-
-cd android
-.\gradlew.bat :app:assembleDebug
-```
-
-Install from the repo root:
-
-```powershell
-& "$env:ANDROID_HOME\platform-tools\adb.exe" install -r android\app\build\outputs\apk\debug\app-debug.apk
-```
-
-Then:
-
-1. Enable **Clipdeck** in Vector.
-2. Set the module scope to `system` / uid `1000` (`system_server`). A wrong or empty scope is the usual reason nothing is captured.
-3. Reboot.
-4. Open Clipdeck and run the three-step onboarding check — it writes a test clip and verifies it arrived.
-
-`android/keystore.properties` (gitignored) supplies the signing config. When present, debug builds use the same signature as release so `adb install -r` keeps your history; otherwise the Android debug key is used. **Never commit that file or a `.jks` keystore.**
-
-Run the unit tests with:
-
-```powershell
-.\gradlew.bat :app:testDebugUnitTest
-```
 
 ## How it works
 
