@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- Mirrors brand/clipdeck-mark.svg (The Fold). No raster asset, no PNG. -->
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="0.84"
+        android:scaleY="0.84">
+        <path
+            android:fillColor="@color/ic_launcher_back"
+            android:pathData="M366 216 H722 A150 150 0 0 1 872 366 V722 A150 150 0 0 1 722 872 H366 A150 150 0 0 1 216 722 V366 A150 150 0 0 1 366 216 Z" />
+        <path
+            android:fillColor="@color/ic_launcher_middle"
+            android:pathData="M334 184 H690 A150 150 0 0 1 840 334 V690 A150 150 0 0 1 690 840 H334 A150 150 0 0 1 184 690 V334 A150 150 0 0 1 334 184 Z" />
+        <path
+            android:fillColor="@color/ic_launcher_front"
+            android:fillType="evenOdd"
+            android:pathData="M302 152 H658 A150 150 0 0 1 808 302 V658 A150 150 0 0 1 658 808 H302 A150 150 0 0 1 152 658 V302 A150 150 0 0 1 302 152 Z M360 152 V224 Q360 240 376 240 H584 Q600 240 600 224 V152 Z" />
+    </group>
+</vector>

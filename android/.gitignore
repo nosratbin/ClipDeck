@@ -1,0 +1,22 @@
+# Machine-local files
+/local.properties
+keystore.properties
+*.jks
+*.keystore
+*.iml
+/.idea/
+.cxx/
+.externalNativeBuild/
+captures/
+*.hprof
+
+# Gradle and build output
+.gradle/
+build/
+app/build/
+app/src/xposed/build/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

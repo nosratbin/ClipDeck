@@ -1,0 +1,25 @@
+# Secrets and machine-local config
+.env
+.env.*
+local.properties
+keystore.properties
+*.jks
+*.keystore
+
+# IDE and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build output and installed dependencies
+.gradle/
+build/
+dist/
+node_modules/
+*.log
+
+# Design scratch files
+design/.tmp-*

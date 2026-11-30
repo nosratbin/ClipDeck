@@ -1,0 +1,30 @@
+/* Global page chrome only. All component styling comes from the Astryx theme. */
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--color-background-body);
+}
+
+body {
+  margin: 0;
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The mockup is a wall of phone frames; it is not a responsive app. */
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* Material Symbols: one variable icon font, tuned per use by Glyph(). */
+.ms-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  line-height: 1;
+  vertical-align: middle;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
