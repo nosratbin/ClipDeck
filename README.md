@@ -1,9 +1,7 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="brand/logo/clipdeck-lockup-dark.svg">
-  <img src="brand/logo/clipdeck-lockup.svg" alt="Clipdeck" width="460">
-</picture>
+<img src="brand/logo/clipdeck-lockup.svg#gh-light-mode-only" alt="Clipdeck" width="460">
+<img src="brand/logo/clipdeck-lockup-dark.svg#gh-dark-mode-only" alt="Clipdeck" width="460">
 
 **Every clip. The moment it happens. Only on your phone.**
 
