@@ -14,10 +14,11 @@
 </p>
 
 <p>
-  <a href="#what-it-does">What it does</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#requirements">Requirements</a> ·
-  <a href="#how-it-works">How it works</a> ·
+  <a href="#introduction">Introduction</a> ·
+  <a href="#highlights">Highlights</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#capture-modes">Capture modes</a> ·
+  <a href="#getting-started">Getting started</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="#license">License</a>
 </p>
@@ -26,74 +27,79 @@
 
 ---
 
-## What it does
+## Introduction
 
-Android 10+ stops background apps from reading the clipboard, and Android 12+ shows a *"pasted from clipboard"* toast on every read. Clipdeck goes around the restriction, not through it: a Vector/Xposed module hooks `ClipboardService.setPrimaryClip` inside `system_server`, **before** the permission check, and hands a copy to the app.
+Clipdeck keeps a private, searchable history of the things you copy on Android. On a rooted phone, its Vector/Xposed module captures clipboard writes as they happen—even with the screen off or Clipdeck closed. No polling, keyboard replacement, or capture service.
 
-Every copy from any app lands in local history instantly — screen off, app killed, after a reboot — with:
+**No root? Clipdeck still works.** Android restricts background clipboard access, so the app also supports manual saves when opened, through Android's share sheet, or from the text-selection menu.
 
-- no keyboard replacement
-- no polling and no capture service
-- no overlay stealing focus
-- no system paste toast
+## Highlights
 
-> **No root? It still works, by hand.** Android only lets the focused app read the clipboard, so without root Clipdeck saves what you copied when you open it, tap its Quick Settings tile or tap the bubble. You can also use **Share → Clipdeck**, or **Save to Clipdeck** in the text-selection menu. Same APK, nothing runs in the background.
-
-## Features
-
-| Area | What you get |
+| | |
 |---|---|
-| **Capture** | Text, links, HTML, images and intents. Source app, label, timestamp, size and a sensitive-content flag. Hash-based dedupe: copying the same thing twice bumps the existing row instead of adding a duplicate. |
-| **History** | Reverse-chronological list with date headers, full-text search, filter chips (All / Pinned / Text / Links / Images), pin, delete, multi-select and retention rules. |
-| **Recall** | Tap a clip to copy, long-press to copy without pasting, detail sheet for full content, QS tile, latest-clip notification and a draggable bubble with a quick sheet. |
-| **Paste** | Optional root auto-paste (`input keyevent 279`) into the field you were typing in. If injection fails, the clip is still on the clipboard. |
-| **Settings** | Capture toggle with a live root / Zygisk / Vector / module / scope status card, excluded packages, hide sensitive previews, retention, theme (Dark / Light / Follow system) and JSON + image backup. |
-| **Privacy** | No `INTERNET` permission, no analytics, no account and no sync. Everything stays on the device. |
+| **Capture** | Text, links, HTML, images, files, and intents, with source-app details and sensitive-content detection. |
+| **Find** | Search your history, filter by type or pinned status, and browse clips by date. |
+| **Keep it tidy** | Pin important clips, remove individual or selected items, and choose a retention limit. |
+| **Get it back** | Copy from history, use the Quick Settings tile or bubble, or try optional root-assisted paste. |
+| **Keep it yours** | Local storage and backup. No account, analytics, sync, or network permission. |
 
-## Requirements
+Repeated copies are deduplicated and update the existing clip instead of cluttering history.
 
-- Android 10 or newer (API 29+). Developed and tested on Android 15.
-- For automatic capture: root and [Vector](https://github.com/JingMatrix/Vector) (an LSPosed fork) with libxposed API 101/102. A classic Xposed entry point ships in the same APK as a fallback.
-- Optional `su` shell for auto-paste and the live status checks. Capture itself does not need root shell access from the app.
-- To build: JDK 21, Android SDK and `adb` on your `PATH`.
+## Screenshots
 
-## How it works
+Screenshots coming soon.
 
-One APK, two roles: the Compose app, and the hook code in `app/src/xposed/` that Vector loads into `system_server` and that never runs in the app process.
+## Capture modes
 
-```mermaid
-flowchart TD
-    A[Any app copies something] --> B[ClipboardService.setPrimaryClip in system_server]
-    B --> C[Vector hook: enqueue to one worker, return immediately]
-    C --> D[Signature-guarded ingest provider]
-    D --> E[Repository: hash, dedupe, copy images, apply retention]
-    E --> F[(Room + FTS4 index)]
-    F --> G[Compose UI · QS tile · notification · bubble]
-```
+### Rooted: automatic capture
 
-The hook only observes the `ClipData` argument — it never reads the clipboard, never blocks `system_server`, and every path is wrapped so a hook failure cannot crash the device. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
+Clipdeck's Vector/Xposed hook observes clipboard writes in Android's
+`system_server` and passes them to the app's signature-guarded provider. It
+captures without polling or keeping a capture service running.
+
+### Without root: save when you need it
+
+Open Clipdeck to save the current clipboard, or send content to it using
+**Share → Clipdeck** or **Save to Clipdeck** from Android's text-selection
+menu. The Quick Settings tile is another way to open the app and save.
+
+## Getting started
+
+### Automatic capture
+
+1. Use Android 10 or newer and install Clipdeck.
+2. Install [Vector](https://github.com/JingMatrix/Vector) on a rooted device.
+3. Enable Clipdeck as a module, include the `system` scope, and reboot.
+4. Open Clipdeck to check module status and finish setup.
+
+### Manual capture
+
+Install Clipdeck on Android 10 or newer. Open the app with content on the
+clipboard, use **Share → Clipdeck**, or choose **Save to Clipdeck** from the
+text-selection menu. No root or background capture is needed.
+
+### Optional root features
+
+Root can also enable conveniences such as pasting a selected clip into the
+previously focused app. If paste injection is unavailable, the clip remains on
+the clipboard.
 
 ## Privacy
 
-- Clipdeck has no network permission. Nothing is uploaded, synced or analysed.
-- It captures **everything** you copy, including passwords and tokens copied from other apps. Sensitive clips are flagged and previews are hidden by default, but nothing is filtered or auto-deleted — you decide what to keep.
-- Export produces a plain JSON + images zip. Treat that archive like the clipboard itself and keep it local.
-
-## Project layout
-
-```text
-android/   Gradle app, Compose UI, Room, provider, and the Xposed hook source set
-brand/     Brand kit: logo versions, app and web icons, fonts, board and usage guide
-docs/      PRD, design system and architecture
-```
-
-Visual decisions live in [docs/DESIGN.md](docs/DESIGN.md); repository rules live in [AGENTS.md](AGENTS.md).
+- Clipboard history is stored locally on the device.
+- Clipdeck requests no network permission and has no analytics, account, or
+  cloud sync.
+- Automatic capture can include sensitive text such as passwords and tokens.
+  Sensitive clips are flagged and previews are hidden by default; review your
+  history and exports carefully.
+- Backups contain clipboard data. Keep exported files private.
 
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
 <div align="center">
 
-Best with root, works without. No account, no cloud, no telemetry.
+**Best with root. Useful without. Always on your device.**
 
 </div>
