@@ -1,0 +1,32 @@
+{
+  "brand": "clipdeck",
+  "tagline": "Everything you copied, kept",
+  "brief": "A local-only clipboard history for rooted Android. It should feel like a hand-kept paper notebook: warm, personal, crafted, quietly reliable.",
+  "adjectives": ["warm", "hand-made", "personal", "reliable"],
+  "criteria": "Distinct from flat blue utility icons, reads at 16 px via the small cut, works in one colour, feels drawn by a person.",
+  "industry": "consumer-app",
+  "nav": ["Features", "Privacy", "Download"],
+  "brand_color": "#E2553A",
+  "tile_color": "#EFE4D2",
+  "greyscale": false,
+  "final": true,
+  "round": 2,
+  "concepts": [
+    {
+      "name": "The Fold, inked",
+      "symbol": "../logo/clipdeck-mark.svg",
+      "lockup": "../logo/clipdeck-lockup.svg",
+      "stacked": "../logo/clipdeck-lockup-stacked.svg",
+      "avatar": "../icon/clipdeck-app-icon.svg",
+      "symbol_on_tile": "../logo/clipdeck-mark.svg",
+      "lockup_on_dark": "../logo/clipdeck-lockup-dark.svg",
+      "idea": "A paper card with a clip slot and a dog-eared corner, drawn with a brush: the clip you kept.",
+      "rationale": [
+        "Pressure-brush ink and a screentone fold give it the drawing-app, paperbook feel",
+        "Warm paper and vermilion stay clear of the app's cyan UI and of blue utility icons",
+        "A small cut with a solid fold keeps the shape at 16-32 px"
+      ]
+    }
+  ],
+  "recommendation": "Final: The Fold, inked, with the lowercase Fredoka Bold wordmark."
+}

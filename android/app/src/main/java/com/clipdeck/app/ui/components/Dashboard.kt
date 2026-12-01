@@ -1,8 +1,11 @@
 package com.clipdeck.app.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -105,10 +110,9 @@ fun IconPill(icon: String, text: String, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(ClipTokens.SpacingXs),
     ) {
         Symbol(icon, size = ClipTokens.SpacingMd + ClipTokens.SpacingXs, tint = accentContentColor())
-        Text(
+        SwapText(
             text,
-            style = MaterialTheme.typography.labelSmall,
-            fontFamily = ClipdeckFonts.Mono,
+            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
@@ -116,17 +120,18 @@ fun IconPill(icon: String, text: String, modifier: Modifier = Modifier) {
 
 /** Accent-on-tonal pill for a tap action (not a toggle). */
 @Composable
-fun ActionPill(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Text(
-        label,
-        style = MaterialTheme.typography.labelLarge,
-        color = accentContentColor(),
+fun ActionPill(label: String, modifier: Modifier = Modifier, ink: Color = accentContentColor(), onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    Box(
         modifier = modifier
+            .pressScale(interaction)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)
             .padding(horizontal = ClipTokens.SpacingMd, vertical = ClipTokens.SpacingSm),
-    )
+    ) {
+        SwapText(label, style = MaterialTheme.typography.labelLarge, color = ink)
+    }
 }
 
 /** Segmented-control option: accent fill when selected, tonal when not. */
@@ -137,13 +142,24 @@ fun ChoiceChip(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    // Fill and ink cross-fade on a spring; size never changes, so no layout shift.
+    val fill by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+        MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "chip-fill",
+    )
+    val ink by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+        MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "chip-ink",
+    )
     Text(
         label,
         style = MaterialTheme.typography.labelLarge,
-        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+        color = ink,
         modifier = modifier
             .clip(CircleShape)
-            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh)
+            .background(fill)
             .clickable(onClick = onClick)
             .padding(horizontal = ClipTokens.SpacingMd, vertical = ClipTokens.SpacingSm),
     )
@@ -261,10 +277,9 @@ fun StatTile(
     modifier: Modifier = Modifier,
 ) {
     SectionCard(modifier = modifier) {
-        Text(
+        SwapText(
             value,
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(ClipTokens.SpacingXs))

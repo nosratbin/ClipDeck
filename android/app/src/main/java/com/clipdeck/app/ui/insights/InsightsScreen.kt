@@ -127,7 +127,7 @@ fun InsightsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "Insights",
-                            style = MaterialTheme.typography.headlineSmall,
+                            style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )

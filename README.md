@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="brand/clipdeck-lockup.svg" alt="Clipdeck" width="460">
+<img src="brand/logo/clipdeck-lockup.svg" alt="Clipdeck" width="460">
 
 **Every clip. The moment it happens. Only on your phone.**
 
@@ -8,7 +8,7 @@
   <a href="https://developer.android.com/"><img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Android 10+"></a>
   <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.2.21-A97BFF?style=for-the-badge&amp;logo=kotlin&amp;logoColor=white" alt="Kotlin 2.2.21"></a>
   <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack_Compose-Material_3-4285F4?style=for-the-badge&amp;logo=jetpackcompose&amp;logoColor=white" alt="Jetpack Compose"></a>
-  <a href="https://github.com/topjohnwu/Magisk"><img src="https://img.shields.io/badge/root-required-C0392B?style=for-the-badge" alt="Root required"></a>
+  <a href="https://github.com/topjohnwu/Magisk"><img src="https://img.shields.io/badge/root-optional-C0392B?style=for-the-badge" alt="Root optional"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2EA44F?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
@@ -18,7 +18,6 @@
   <a href="#requirements">Requirements</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#privacy">Privacy</a> ·
-  <a href="#roadmap">Roadmap</a> ·
   <a href="#license">License</a>
 </p>
 
@@ -37,7 +36,7 @@ Every copy from any app lands in local history instantly — screen off, app kil
 - no overlay stealing focus
 - no system paste toast
 
-> **Root is required.** Clipdeck is a rooted-Android tool by design. There is no non-root build in v1.
+> **No root? It still works, by hand.** Android only lets the focused app read the clipboard, so without root Clipdeck saves what you copied when you open it, tap its Quick Settings tile or tap the bubble. You can also use **Share → Clipdeck**, or **Save to Clipdeck** in the text-selection menu. Same APK, nothing runs in the background.
 
 ## Features
 
@@ -52,10 +51,10 @@ Every copy from any app lands in local history instantly — screen off, app kil
 
 ## Requirements
 
-- Rooted Android 10 or newer (API 29+). Developed and tested on Android 15.
-- [Vector](https://github.com/JingMatrix/Vector) (an LSPosed fork) with libxposed API 101/102. A classic Xposed entry point ships in the same APK as a fallback.
-- JDK 21, Android SDK and `adb` on your `PATH`.
-- A working `su` shell for the optional auto-paste, bubble overlay and live status checks. Capture itself does not need root shell access from the app.
+- Android 10 or newer (API 29+). Developed and tested on Android 15.
+- For automatic capture: root and [Vector](https://github.com/JingMatrix/Vector) (an LSPosed fork) with libxposed API 101/102. A classic Xposed entry point ships in the same APK as a fallback.
+- Optional `su` shell for auto-paste and the live status checks. Capture itself does not need root shell access from the app.
+- To build: JDK 21, Android SDK and `adb` on your `PATH`.
 
 ## How it works
 
@@ -83,27 +82,17 @@ The hook only observes the `ClipData` argument — it never reads the clipboard,
 
 ```text
 android/   Gradle app, Compose UI, Room, provider, and the Xposed hook source set
-brand/     Canonical SVG mark, icon, wordmark and lockup
-design/    Astryx/React mockup of the interface — web only, not shipped
-docs/      PRD, design system, architecture and roadmap
+brand/     Brand kit: logo versions, app and web icons, fonts, board and usage guide
+docs/      PRD, design system and architecture
 ```
 
 Visual decisions live in [docs/DESIGN.md](docs/DESIGN.md); repository rules live in [AGENTS.md](AGENTS.md).
 
-## Roadmap
-
-**Built:** capture hook and signature-guarded ingest · dedupe and retention · search, history, pinned and settings · onboarding · QS tile, notification and bubble · export/import · classic Xposed fallback.
-
-**Next:** reduced-motion pass, TalkBack and contrast audit · 100-copy stress test and 10k-row search benchmark · second-device validation · v1.1 fallbacks (priv-app module, opt-in root poller).
-
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list.
-
 ## License
 
-MIT — see [LICENSE](LICENSE). Bundled third-party assets keep their own licenses; the Material Symbols font is Apache 2.0 (`android/MATERIAL_SYMBOLS_LICENSE.txt`).
-
+MIT — see [LICENSE](LICENSE).
 <div align="center">
 
-Built for rooted Android. No account, no cloud, no telemetry.
+Best with root, works without. No account, no cloud, no telemetry.
 
 </div>

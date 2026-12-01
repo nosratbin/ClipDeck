@@ -35,12 +35,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.clipdeck.app.data.SettingsStore
+import com.clipdeck.app.ui.components.Accordion
+import com.clipdeck.app.ui.components.AccordionItem
 import com.clipdeck.app.ui.components.ActionPill
 import com.clipdeck.app.ui.components.ChoiceChip
 import com.clipdeck.app.ui.components.Mark
 import com.clipdeck.app.ui.components.SectionCard
 import com.clipdeck.app.ui.components.SectionLabel
 import com.clipdeck.app.ui.components.StatTile
+import com.clipdeck.app.ui.components.SwapText
+import com.clipdeck.app.ui.icons.Symbol
 import com.clipdeck.app.ui.theme.ClipTokens
 import com.clipdeck.app.ui.theme.ClipdeckFonts
 import com.clipdeck.app.ui.theme.ClipdeckTheme
@@ -109,7 +113,7 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         "Settings",
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -127,17 +131,15 @@ fun SettingsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.size(ClipTokens.SpacingSm).background(statusColor, CircleShape))
                     Spacer(Modifier.width(ClipTokens.SpacingSm))
-                    Text(
+                    SwapText(
                         statusLabel,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
-                    Text(
+                    SwapText(
                         "$passing/${state.status.size}",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontFamily = ClipdeckFonts.Mono,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -148,12 +150,10 @@ fun SettingsScreen(
                             Box(Modifier.size(ClipTokens.StatusDot).background(levelColor(row.level), CircleShape))
                             Spacer(Modifier.width(ClipTokens.SpacingSm))
                             Text(row.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-                            Text(
+                            SwapText(
                                 row.detail,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontFamily = ClipdeckFonts.Mono,
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
                             )
                         }
                     }
@@ -175,110 +175,149 @@ fun SettingsScreen(
                 )
             }
 
+            // Switches stay one tap away; everything set-and-forget folds into the accordion.
             SectionLabel("Behaviour", modifier = Modifier.padding(top = ClipTokens.SpacingSm))
             SectionCard {
                 SettingToggle(
                     title = "Capture",
-                    detail = "every app · event driven",
+                    detail = if (state.captureEnabled) "every app · event driven" else "paused · nothing is saved",
                     checked = state.captureEnabled,
                     onCheckedChange = onCaptureChange,
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = ClipTokens.SpacingMd))
                 SettingToggle(
                     title = "Floating bubble",
-                    detail = "right edge · 48 dp",
+                    detail = if (state.bubbleEnabled) "right edge · 48 dp" else "off",
                     checked = state.bubbleEnabled,
                     onCheckedChange = onBubbleToggle,
                 )
             }
 
-            SectionLabel("Appearance", modifier = Modifier.padding(top = ClipTokens.SpacingSm))
-            SectionCard {
-                Text("Theme", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                Row(horizontalArrangement = Arrangement.spacedBy(ClipTokens.SpacingXs), modifier = Modifier.padding(top = ClipTokens.SpacingSm)) {
-                    ThemeMode.entries.forEach { mode ->
-                        ChoiceChip(
-                            label = mode.name.lowercase().replaceFirstChar { it.uppercase() },
-                            selected = state.themeMode == mode,
-                        ) { onThemeChange(mode) }
-                    }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = ClipTokens.SpacingMd))
-                Text("Retention", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                Row(horizontalArrangement = Arrangement.spacedBy(ClipTokens.SpacingXs), modifier = Modifier.padding(top = ClipTokens.SpacingSm)) {
-                    SettingsStore.RetentionPreset.entries.forEach { preset ->
-                        ChoiceChip(
-                            label = preset.name.replace('_', ' ').lowercase(),
-                            selected = state.retentionPreset == preset,
-                        ) { onRetentionChange(preset) }
-                    }
-                }
-                when (state.retentionPreset) {
-                    SettingsStore.RetentionPreset.MAX_AGE -> NumberField("Days", state.retentionDays) { onRetentionValue((it.toIntOrNull() ?: 30).coerceAtLeast(1)) }
-                    SettingsStore.RetentionPreset.MAX_COUNT -> NumberField("Clips", state.retentionCount) { onRetentionValue((it.toIntOrNull() ?: 1000).coerceAtLeast(0)) }
-                    else -> Unit
-                }
-            }
-
-            SectionLabel("Excluded apps", modifier = Modifier.padding(top = ClipTokens.SpacingSm))
-            SectionCard {
-                TextField(
-                    value = exclusionInput,
-                    onValueChange = { exclusionInput = it },
-                    placeholder = { Text("com.package.name") },
-                    singleLine = true,
-                    shape = CircleShape,
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(ClipTokens.SpacingSm))
-                ActionPill(
-                    label = "Add package",
-                    onClick = {
-                        if (exclusionInput.isNotBlank()) onExcludedChange(state.excludedPackages + exclusionInput.trim())
-                        exclusionInput = ""
+            SectionLabel("Preferences", modifier = Modifier.padding(top = ClipTokens.SpacingSm))
+            Accordion(
+                items = listOf(
+                    AccordionItem(
+                        id = "theme",
+                        title = "Theme",
+                        trailing = state.themeMode.name.lowercase(),
+                        leading = { PrefIcon("contrast") },
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(ClipTokens.SpacingXs)) {
+                            ThemeMode.entries.forEach { mode ->
+                                ChoiceChip(
+                                    label = mode.name.lowercase().replaceFirstChar { it.uppercase() },
+                                    selected = state.themeMode == mode,
+                                ) { onThemeChange(mode) }
+                            }
+                        }
                     },
-                )
-                state.excludedPackages.forEach { pkg ->
-                    Row(modifier = Modifier.fillMaxWidth().padding(top = ClipTokens.SpacingSm)) {
+                    AccordionItem(
+                        id = "retention",
+                        title = "Retention",
+                        trailing = when (state.retentionPreset) {
+                            SettingsStore.RetentionPreset.FOREVER -> "forever"
+                            SettingsStore.RetentionPreset.MAX_AGE -> "${state.retentionDays} days"
+                            SettingsStore.RetentionPreset.MAX_COUNT -> "${state.retentionCount} clips"
+                        },
+                        leading = { PrefIcon("auto_delete") },
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(ClipTokens.SpacingXs)) {
+                            SettingsStore.RetentionPreset.entries.forEach { preset ->
+                                ChoiceChip(
+                                    label = preset.name.replace('_', ' ').lowercase(),
+                                    selected = state.retentionPreset == preset,
+                                ) { onRetentionChange(preset) }
+                            }
+                        }
+                        when (state.retentionPreset) {
+                            SettingsStore.RetentionPreset.MAX_AGE -> NumberField("Days", state.retentionDays) { onRetentionValue((it.toIntOrNull() ?: 30).coerceAtLeast(1)) }
+                            SettingsStore.RetentionPreset.MAX_COUNT -> NumberField("Clips", state.retentionCount) { onRetentionValue((it.toIntOrNull() ?: 1000).coerceAtLeast(0)) }
+                            else -> Unit
+                        }
                         Text(
-                            pkg,
+                            "Pinned clips are never pruned.",
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = ClipTokens.SpacingSm),
+                        )
+                    },
+                    AccordionItem(
+                        id = "excluded",
+                        title = "Excluded apps",
+                        trailing = when (state.excludedPackages.size) {
+                            0 -> "none"
+                            1 -> "1 app"
+                            else -> "${state.excludedPackages.size} apps"
+                        },
+                        leading = { PrefIcon("block") },
+                    ) {
+                        TextField(
+                            value = exclusionInput,
+                            onValueChange = { exclusionInput = it },
+                            placeholder = { Text("com.package.name") },
+                            singleLine = true,
+                            shape = CircleShape,
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(ClipTokens.SpacingSm))
+                        ActionPill(
+                            label = "Add package",
+                            onClick = {
+                                if (exclusionInput.isNotBlank()) onExcludedChange(state.excludedPackages + exclusionInput.trim())
+                                exclusionInput = ""
+                            },
+                        )
+                        state.excludedPackages.forEach { pkg ->
+                            Row(modifier = Modifier.fillMaxWidth().padding(top = ClipTokens.SpacingSm)) {
+                                Text(
+                                    pkg,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontFamily = ClipdeckFonts.Mono,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Text(
+                                    "Remove",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.clickable { onExcludedChange(state.excludedPackages - pkg) },
+                                )
+                            }
+                        }
+                    },
+                    AccordionItem(
+                        id = "backup",
+                        title = "Backup",
+                        trailing = "zip",
+                        leading = { PrefIcon("archive") },
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(ClipTokens.SpacingSm)) {
+                            ActionPill(label = "Export", onClick = onExport)
+                            ActionPill(label = "Import", onClick = onImport)
+                        }
+                        Spacer(Modifier.height(ClipTokens.SpacingSm))
+                        Text(
+                            "zip · clips + images · no network",
+                            style = MaterialTheme.typography.labelSmall,
                             fontFamily = ClipdeckFonts.Mono,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f),
                         )
-                        Text(
-                            "Remove",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.clickable { onExcludedChange(state.excludedPackages - pkg) },
-                        )
-                    }
-                }
-            }
-
-            SectionLabel("Backup", modifier = Modifier.padding(top = ClipTokens.SpacingSm))
-            SectionCard {
-                Row(horizontalArrangement = Arrangement.spacedBy(ClipTokens.SpacingSm)) {
-                    ActionPill(label = "Export", onClick = onExport)
-                    ActionPill(label = "Import", onClick = onImport)
-                }
-                Spacer(Modifier.height(ClipTokens.SpacingSm))
-                Text(
-                    "zip · clips + images · no network",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontFamily = ClipdeckFonts.Mono,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+                    },
+                ),
+            )
         }
     }
+}
+
+@Composable
+private fun PrefIcon(name: String) {
+    Symbol(name, tint = MaterialTheme.colorScheme.onSurfaceVariant, size = ClipTokens.IconRow)
 }
 
 @Composable
@@ -298,10 +337,9 @@ private fun SettingToggle(
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-            Text(
+            SwapText(
                 detail,
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = ClipdeckFonts.Mono,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = ClipdeckFonts.Mono),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

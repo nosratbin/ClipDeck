@@ -91,9 +91,7 @@ object Capture {
         bundle.putString("text", text.orEmpty())
         bundle.putString("html", item.htmlText?.toString())
         if (uri != null) {
-            runCatching {
-                context.grantUriPermission(SELF_PACKAGE, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
+            // No grantUriPermission: system_server may not issue grants; the app reads with root instead.
             bundle.putString("uri", uri.toString())
             val isFile = uri.scheme == "file"
             val size = runCatching {

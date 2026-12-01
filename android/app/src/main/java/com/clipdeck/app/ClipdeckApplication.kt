@@ -7,14 +7,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 class ClipdeckApplication : Application() {
-    lateinit var container: AppContainer
-        private set
+    // Lazy, not set in onCreate: when a copy cold-starts the process, IngestProvider.call
+    // can arrive on a binder thread before Application.onCreate has run.
+    val container: AppContainer by lazy { AppContainer(this) }
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this)
         appScope.launch { container.clipRepository.applyRetention(container.settingsStore.asRetention()) }
     }
 }

@@ -21,5 +21,8 @@ dist/
 node_modules/
 *.log
 
-# Design scratch files
-design/.tmp-*
+# Built packages (copied out of build/ for sharing)
+*.apk
+*.aab
+
+AGENTS.md

@@ -6,11 +6,13 @@ expressiveness lives in motion and emphasis, not in color.
 
 ## 1. Brand
 
-- **Name:** Clipdeck. Lowercase wordmark `clipdeck`.
-- **Mark:** *The Fold* - an accent card lifted off a stack of two dark cards, with a
-  clip slot cut into its top edge. The slot is negative space; the stack reads
-  as history; the lift reads as capture.
-- **Personality:** precise, fast, understated, slightly mechanical.
+- **Name:** Clipdeck. Lowercase wordmark `clipdeck` in Fredoka Bold, outlined.
+- **Mark:** *The Fold, inked* - a paper card with the clip slot in its top edge
+  and a dog-eared corner, drawn as hand-inked line art with a vermilion
+  screentone on the fold. Its palette (paper, ink, vermilion) is separate from
+  the UI's cyan accent on purpose: the logo is the paper, the UI is the tool.
+  Spec, palette and files: `brand/README.md`.
+- **Personality:** precise, fast, understated; the logo adds a hand-made warmth.
 - **Never:** gradients as decoration, glow, glassmorphism, emoji labels,
   rounded-everything, purple.
 
@@ -87,16 +89,18 @@ Two families, four sizes, two weights (500, 600). No network.
 exposed as `ClipdeckFonts.Mono` (`ui/theme/Type.kt`). Every timestamp, URL,
 code body, count and meta line uses it. No `FontFamily.Monospace` anywhere -
 the platform monospace is not the brand font.
-- **Sans:** the platform default (Roboto). Inter is specified above but its
-`.ttf` files are not in the repo (`design/dist` only ships woff/woff2, which
-Android cannot load), so Inter is not bundled yet. Do not claim it is.
+- **Sans:** Fredoka (SIL OFL), the wordmark's family: Regular and Bold only,
+bundled as `res/font/fredoka_regular.ttf` / `fredoka_bold.ttf` from
+`brand/fonts` and exposed as `ClipdeckFonts.Sans`. Weight 500 renders as
+Regular and 600 as Bold. `ClipdeckTypography` applies it to every Material 3 text
+style, so plain `Text` gets it too.
 
 | Token | Family | Size / line | Weight | Use |
 |---|---|---|---|---|
-| `display` | Inter | 28 / 34 | 600 | Screen titles, counts |
-| `title` | Inter | 17 / 24 | 600 | Row headline, section |
-| `body` | Inter | 14 / 20 | 400 | Content, descriptions |
-| `label` | Inter | 12 / 16 | 500 | Chips, buttons, meta |
+| `display` | Fredoka | 28 / 34 | 600 | Screen titles, counts |
+| `title` | Fredoka | 17 / 24 | 600 | Row headline, section |
+| `body` | Fredoka | 14 / 20 | 400 | Content, descriptions |
+| `label` | Fredoka | 12 / 16 | 500 | Chips, buttons, meta |
 | `mono` | Google Sans Code | 12 / 16 | 400 | Timestamps, URLs, code, counts |
 
 Rules: never more than two lines in a row preview. Truncate with ellipsis at the
@@ -173,18 +177,19 @@ Material 3 Expressive `MotionScheme.expressive()` for hero moments,
 
 | Interaction | Motion |
 |---|---|
-| Button / row press | `scale 0.97`, 160 ms, ease-out |
-| Copy a clip | **No animation.** Haptic + a 1.2 s "Copied" pill fade |
+| Button / row press | `scale 0.97`, 160 ms, ease-out, via `Modifier.pressScale` |
+| Copy a clip | Swipe / list tap: **no animation**, haptic + toast. Detail sheet: Copy button swaps to "Copied" + `check` for 1.2 s, then back; the sheet stays open and no toast is shown |
+| Label / icon / count change (Copy → Copied, Pin ↔ Unpin, onboarding step and icon, header counts, pill text, stat values, settings status and toggle detail) | `SwapText` / `SwapIcon` (`ui/components/ActionSwap.kt`): letters roll up one at a time (25 ms stagger, 280 ms enter, exits at half stagger, 160 ms), icon rolls as one; width glides on a critically damped spring. No blur (API 29 has none) |
 | Nav item becomes active | symbol `FILL` 0 → 1 + colour, 160 ms, one spring |
 | Pin / unpin | symbol `FILL` 0 → 1, 120 ms + tick haptic |
 | Capture lands | single 240 ms pulse on the bubble icon, never a loop |
-| Row enter (list) | fade + 8 dp rise, 180 ms, stagger 40 ms, max 6 |
+| Row enter / reorder (list) | `animateItem()`: rows fade in and slide to their new slot on pin, delete or capture; never on scroll |
 | Detail sheet | spring, 320 ms spatial; shared element from the tapped row |
 | Detail sheet dismiss | drag down, fling, spring back or spring out |
 | Bottom sheet | spring open; drag-to-dismiss with spring back; scrim fades in sync |
-| Swipe action (copy / pin / delete) | tracks finger, spring return or snap, threshold 40 % or velocity; reveal inset action; haptic at threshold |
+| Swipe action (copy / pin) | tracks finger 1:1, 0.3x resistance past the threshold; arms at 40 % of row width or a flick (average > 0.11 dp/ms over at least 32 dp); one `GestureThresholdActivate` haptic on arming; tonal reveal bed whose glyph fills and takes the accent once armed; on release the action fires and the row springs home with `MotionScheme.standard()` fast spatial |
 | Copied / saved toast | spring enter + spring exit, content-swap not re-layout |
-| Filter chip / segmented control | spring-moving indicator; selected state spring, no layout shift |
+| Filter chip / segmented control | fill and ink cross-fade on the fast effects spring, no layout shift |
 | Capture-ok checkmark | draw-on, 160 ms, then settle; not a pop |
 | Bubble snap | spring, low bounce (0.15) |
 | Onboarding success | expressive spring, one-time only |
@@ -201,7 +206,7 @@ Material 3 Expressive on Android, so the mapping is principle, not pixel.
 Frame-level timings are not copied; our M3 `MotionScheme` values are the spec.
 (Cite: https://60fps.design/)
 
-Never animate: copy, paste, search keystrokes, scroll. These are 100+ times/day.
+Never animate: copy, paste, search keystrokes, scroll. Swaps never play on first show (switching tabs), only when a value changes in place. These are 100+ times/day.
 Icon animation is a state change, not decoration: if a glyph is not changing
 state, it does not move.
 
@@ -235,15 +240,31 @@ Kind label and mono count over an `8` dp `full`-radius track;
 the filled portion is `primary`. One row per clip kind that appeared this week.
 
 ### ClipRow
-- 16 dp padding, 12 dp radius, `surfaceContainerLow`.
-- Leading 20 dp type glyph (text, link, image, code, intent).
+- 16 dp horizontal padding, 12 dp radius, `surfaceContainerLow`, hairline
+  `outlineVariant` border, `ElevationRow`.
+- Leading 20 dp type glyph (text, link, image, code, intent) in a 36 dp
+  `surfaceContainerHigh` tile with an 8 dp radius. Image clips show their
+  thumbnail cropped into that tile instead, titled `Image · W×H`, with no
+  char count in the meta. The detail sheet shows the full image (fit width,
+  `RadiusCard`) in place of the text card, and has no Edit action. Copy and
+  Share send the stored picture, not the source app's URI.
 - Preview: `title` for one line, `body` for the second; `mono` if the content
   is a URL or code.
 - Meta: `mono` 12 sp, `onSurfaceVariant`: `app · 2m ago · 240 B`.
 - Trailing: pin dot (accent, 6 dp) when pinned; sensitive lock glyph.
-- Swipe right → copy; swipe left → pin / delete. Swipe threshold 40 % or
-  velocity > 0.11 px/ms.
-- Multi-select: long-press enters selection; top bar morphs to a count.
+- Swipe right → copy; swipe left → pin / unpin. Delete is not on a swipe: it
+  lives in the detail sheet, one deliberate tap away. Threshold and motion as
+  in section 6. Copy and Pin are also TalkBack custom actions, so nothing is
+  swipe-only.
+- Press: `scale 0.97`, 160 ms ease-out.
+- Multi-select: long-press enters selection; the title row becomes a bar:
+  `close` (clears), "N selected", an `All` / `None` pill for the visible
+  list, and an error-ink Delete pill. Delete takes two taps like the sheet
+  ("Confirm", disarms after 3 s) and reads "Delete all" when every clip is
+  selected; pinned clips in the selection are deleted too. While selecting,
+  a tap toggles a row, swiping is off, the leading tile shows
+  `check_circle` / `radio_button_unchecked`, and a checked row gets
+  `surfaceContainerHigh` with a 2 dp primary border. Back clears the selection.
 
 ### Choice chip
 Pill, `surfaceContainerHigh` → `primary` fill with `onPrimary` ink when
@@ -251,7 +272,8 @@ selected. Used for the history filters, theme and retention. Horizontally
 scrollable; never wraps to a second line.
 
 ### Search bar
-M3 Expressive search bar, 56 dp, `surfaceContainerHigh`, accent focus ring.
+M3 Expressive search bar, 56 dp, `surfaceContainerHigh`, hairline
+`outlineVariant` border that becomes a 2 dp `primary` ring on focus.
 Debounce 200 ms. Recent queries as suggestion chips when empty.
 
 ### Detail sheet
@@ -266,11 +288,22 @@ dashboard elevation step. Opens fully expanded. Order:
    label left, `mono` value right, hairline dividers.
 5. Pinned action bar: a full-width filled Copy button, then four equal tonal
    actions: Edit, Pin/Unpin, Share, Delete (error ink).
+6. Copy and Save are stateful buttons: idle → (loading) → success / error, in
+   place. A leading slot swaps icon / spinner / check / cross and grows from
+   zero width; the label rolls letter by letter. The spinner appears only if
+   the work takes over 150 ms. Error is tonal with error ink. Copy holds
+   "Copied" / "Copy failed" for 1.2 s. Save shows "Saved" for 0.9 s, then
+   returns to the view mode with the new text; the sheet stays open.
+7. Delete is stateful too and takes two taps: the first arms it (`delete_forever`
+   filled, "Confirm", tick haptic) and it disarms by itself after 3 s; the second
+   runs it: ("Deleting" spinner if slow) → "Deleted" + check, reject haptic,
+   then the sheet closes after 0.7 s. On failure it shows "Failed" + cross for
+   1.2 s and the sheet stays open.
 
 ### Editing a clip
 Edit swaps the body for a `BasicTextField` at the same sheet height - no second
 screen. The bar becomes Cancel / Save; Save is disabled while the draft is
-blank or unchanged. Saving rewrites title, preview, text and character count in
+blank or unchanged, and Cancel while a save is in flight. Saving rewrites title, preview, text and character count in
 place and refreshes the FTS row through the existing update trigger. The hash is
 deliberately not recomputed: it is the ingest dedupe identity, not a content
 fingerprint.
@@ -284,24 +317,39 @@ Used in onboarding and settings. Four rows with a 16 dp dot: root, Zygisk,
 Vector, module. Accent = ok, amber = needs action, red = blocked. Tapping a
 failing row opens the exact fix.
 
+### Accordion
+A stack of rows that reads as one card (`surfaceContainerLow`, hairline,
+`RadiusCard` at the ends, square joins). Row: optional leading icon or dot,
+`titleSmall` title, mono trailing summary (a SwapText, so it rolls when the
+value changes), chevron. Opening a row lifts it out: it gets its own
+`RadiusCard` corners and a `SpacingMd` gap above and below, and its neighbours
+round off where they were joined. Height, gap, corners and the 180° chevron turn
+all run on `defaultSpatialSpec` (expressive), so rows below move on the same
+curve; the body fades on `fastEffectsSpec`. One row open at a time; tap the open
+row to close it. Gap and radius are clamped at 0 so overshoot never inverts
+them. TalkBack: role Button, "Expand"/"Collapse" action, "Expanded"/"Collapsed"
+state. Use it for set-and-forget settings and explanations; keep switches one
+tap away, never inside an accordion.
+
 ### Bubble
 48 dp circle, `surfaceContainerHighest`, 2 dp accent ring, drag with momentum,
 snap to nearest edge. Tap → compact sheet (last 8 clips + search field).
 
 ### Empty state
 Mark watermark at 12 % opacity, one-line explanation, one CTA. No illustrations
-of people.
+of people. History: no results → "Clear search"; empty filter → "Show all";
+nothing captured → no CTA (the action is copying in another app).
 
 ## 8. Screens
 
 | Screen | Contents |
 |---|---|
-| History | Clips only: header with counts, search, chips, date groups and clip cards. No charts. |
+| History | Clips only: header with counts, search, chips, date groups (uppercase label + mono count) and clip cards. Each count appears once: no extra "total" label. No charts. |
 | Insights | The dashboard: 7-day capture chart, weekly headline with accent numbers and kind bars, today / best day / kept / pinned tiles, all-time kind mix |
 | Search | Full-screen, keyboard up, recent chips, results |
 | Pinned | Header, hero card with the pinned count, stat tiles (oldest pin, pinned bytes), pinned cards with Copy/Unpin; empty state = 12 % mark watermark + Browse history |
 | Detail sheet | As above |
-| Settings | Header, status hero (label + `n/4` checks, per-check dots), stat tiles (clips stored, bytes on device), behaviour toggles, appearance (theme + retention), exclusions, backup |
+| Settings | Header, status hero (label + `n/5` checks, per-check dots and detail), stat tiles (clips stored, bytes on device), behaviour toggles (capture, bubble), Preferences Accordion: Theme, Retention, Excluded apps, Backup, each with its current value as the trailing summary |
 | Onboarding | 3 steps: progress segments, step icon, display title, body; step 1 has a "Grant notifications" pill, and a filled accent Continue / Start capture button with `ElevationRaised` |
 | Quick sheet | Bubble overlay, 8 clips, search |
 
@@ -328,7 +376,7 @@ Every list screen defines: loading (skeleton rows, no spinner), empty (guidance
 ## 11. Android implementation status
 
 - Theme tokens in `android/app/src/main/java/com/clipdeck/app/ui/theme/`: `Color.kt`, `ClipTokens.kt`, `ClipdeckTheme.kt`. Dark and light, `MotionScheme.expressive()`. All hex lives in `Color.kt`; Compose uses no raw colors or spacing.
-- Launcher icon is an Android vector drawable (`res/drawable/ic_launcher_foreground.xml`) mirroring `brand/clipdeck-mark.svg`, wrapped by `mipmap-anydpi-v26/ic_launcher.xml` with monochrome variant. No raster logo asset ships.
+- Launcher icon is an Android vector drawable (`res/drawable/ic_launcher_foreground.xml`) on the paper ground (`ic_launcher_background`), with a monochrome themed variant; the in-app `Mark` draws `res/drawable/clipdeck_mark.xml`. All three are generated by `brand/scripts/build_brand.py` from the same art as `brand/logo/clipdeck-mark.svg`. No raster logo asset ships.
 - Icons in Compose use the bundled Material Symbols Rounded variable font (`res/font/material_symbols_rounded.ttf`) through `ui/icons/Symbols.kt`. `AnimatedSymbol` animates the `FILL` axis and tint on state change only. No emoji and no hand-drawn icons.
 - Screens: History (search, chips, date groups, swipe copy/pin, detail sheet), Pinned, Settings (status card, retention, exclusions, theme), 3-step onboarding, empty and loading states.
 - Capture: Vector via libxposed API 102, signature-guarded provider, sha-256 dedupe, self-write bump, image copy and thumbnail, retention. See `ARCHITECTURE.md` and `ROADMAP.md`.

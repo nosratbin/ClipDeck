@@ -35,6 +35,11 @@ class SettingsStore(context: Context) {
         get() = prefs.getString(KEY_THEME, "SYSTEM") ?: "SYSTEM"
         set(value) = prefs.edit().putString(KEY_THEME, value).apply()
 
+    /** ClipDescription timestamp of the last clipboard the app read itself (non-root capture). */
+    var lastLocalClipAt: Long
+        get() = prefs.getLong(KEY_LAST_LOCAL_CLIP, 0L)
+        set(value) = prefs.edit().putLong(KEY_LAST_LOCAL_CLIP, value).apply()
+
     fun asRetention(): Retention = when (retention) {
         RetentionPreset.FOREVER -> Retention.Forever
         RetentionPreset.MAX_AGE -> Retention.MaxAge(retentionDays)
@@ -51,5 +56,6 @@ class SettingsStore(context: Context) {
         private const val KEY_EXCLUDED = "excluded_packages"
         private const val KEY_BUBBLE = "bubble_enabled"
         private const val KEY_THEME = "theme_mode"
+        private const val KEY_LAST_LOCAL_CLIP = "last_local_clip_at"
     }
 }

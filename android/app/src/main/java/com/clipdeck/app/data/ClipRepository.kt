@@ -117,6 +117,14 @@ class ClipRepository(
 
     suspend fun count(): Int = dao.count()
 
+    suspend fun newestCreatedAt(): Long = dao.newestCreatedAt()
+
+    /** True if any clip, from any source, already holds this text (or image URI). */
+    suspend fun hasText(text: String): Boolean = dao.hasText(text)
+
+    /** Moves every clip with this text to the top. Returns false if none exists. */
+    suspend fun bumpText(text: String, at: Long = System.currentTimeMillis()): Boolean = dao.bumpByText(text, at) > 0
+
     /**
      * Rewrite a clip's text in place. The hash is deliberately left alone: it is
      * the ingest dedupe identity, not a content fingerprint, and rehashing could

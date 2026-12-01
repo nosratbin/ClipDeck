@@ -43,6 +43,15 @@ interface ClipDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(clip: Clip): Long
 
+    @Query("SELECT COALESCE(MAX(createdAt), 0) FROM clips")
+    suspend fun newestCreatedAt(): Long
+
+    @Query("SELECT EXISTS(SELECT 1 FROM clips WHERE text = :text)")
+    suspend fun hasText(text: String): Boolean
+
+    @Query("UPDATE clips SET createdAt = max(createdAt, :createdAt) WHERE text = :text")
+    suspend fun bumpByText(text: String, createdAt: Long): Int
+
     @Query("UPDATE clips SET createdAt = :createdAt WHERE id = :id")
     suspend fun bumpCreatedAt(id: Long, createdAt: Long)
 

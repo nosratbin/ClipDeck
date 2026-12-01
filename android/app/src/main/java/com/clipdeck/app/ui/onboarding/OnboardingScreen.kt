@@ -1,7 +1,9 @@
 package com.clipdeck.app.ui.onboarding
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,6 +30,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.clipdeck.app.ui.components.ActionPill
 import com.clipdeck.app.ui.components.Mark
+import com.clipdeck.app.ui.components.SwapIcon
+import com.clipdeck.app.ui.components.SwapText
+import com.clipdeck.app.ui.components.pressScale
 import com.clipdeck.app.ui.icons.Symbol
 import com.clipdeck.app.ui.theme.ClipTokens
 import com.clipdeck.app.ui.theme.ClipdeckFonts
@@ -41,18 +47,18 @@ private data class Step(val icon: String, val title: String, val body: String)
 private val STEPS = listOf(
     Step(
         icon = "extension",
-        title = "Enable the module",
-        body = "In Vector, enable Clipdeck and scope it to System Framework, then reboot once.",
+        title = "Rooted? Enable the module",
+        body = "In Vector, enable Clipdeck, scope it to System Framework and reboot once. Every copy is then captured automatically.",
     ),
     Step(
         icon = "content_copy",
-        title = "Copy anything",
-        body = "Text, links, images and code are captured immediately. Nothing is polled.",
+        title = "No root? Save as you go",
+        body = "Open Clipdeck, tap its tile or bubble to save what you copied. Or pick Share → Clipdeck, or Save to Clipdeck on selected text.",
     ),
     Step(
         icon = "content_paste",
-        title = "Tap to paste",
-        body = "Open a clip and tap Copy. Clipdeck writes the clipboard and sends keyevent 279.",
+        title = "Tap to copy",
+        body = "Open a clip and tap Copy. With root, the bubble can also paste it for you.",
     ),
 )
 
@@ -67,6 +73,7 @@ fun OnboardingScreen(
     val step = STEPS[index]
     val last = index == STEPS.lastIndex
     val ctaShape = RoundedCornerShape(ClipTokens.RadiusButton)
+    val ctaPress = remember { MutableInteractionSource() }
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().systemBarsPadding().padding(ClipTokens.SpacingLg)) {
@@ -87,10 +94,9 @@ fun OnboardingScreen(
                         fontFamily = ClipdeckFonts.Mono,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    Text(
+                    SwapText(
                         "STEP ${index + 1} OF ${STEPS.size} · LOCAL ONLY",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontFamily = ClipdeckFonts.Mono,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -119,7 +125,7 @@ fun OnboardingScreen(
                     .size(ClipTokens.SpacingXxl + ClipTokens.SpacingXl)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(ClipTokens.RadiusCard)),
             ) {
-                Symbol(step.icon, tint = accentContentColor(), size = ClipTokens.SpacingXl)
+                SwapIcon(step.icon, tint = accentContentColor(), size = ClipTokens.SpacingXl)
             }
 
             Spacer(Modifier.height(ClipTokens.SpacingLg))
@@ -149,12 +155,13 @@ fun OnboardingScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(ClipTokens.TouchTargetMin + ClipTokens.SpacingSm)
+                    .pressScale(ctaPress)
                     .raised(ClipTokens.ElevationRaised, ctaShape)
                     .clip(ctaShape)
                     .background(MaterialTheme.colorScheme.primary)
-                    .clickable(onClick = onNext),
+                    .clickable(interactionSource = ctaPress, indication = LocalIndication.current, onClick = onNext),
             ) {
-                Text(
+                SwapText(
                     if (last) "Start capture" else "Continue",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onPrimary,

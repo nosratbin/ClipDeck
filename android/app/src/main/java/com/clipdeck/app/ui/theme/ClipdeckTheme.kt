@@ -83,6 +83,7 @@ fun ClipdeckTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         motionScheme = MotionScheme.expressive(),
+        typography = ClipdeckTypography,
         content = content,
     )
 }

@@ -64,6 +64,21 @@ class ClipRepositoryTest {
             rows.filter { !it.isPinned && it.createdAt < before }
 
         override suspend fun listUnpinned(): List<Clip> = rows.filter { !it.isPinned }
+
+        override suspend fun newestCreatedAt(): Long = rows.maxOfOrNull { it.createdAt } ?: 0L
+
+        override suspend fun hasText(text: String): Boolean = rows.any { it.text == text }
+
+        override suspend fun bumpByText(text: String, createdAt: Long): Int {
+            var n = 0
+            rows.replaceAll { row ->
+                if (row.text == text) {
+                    n++
+                    row.copy(createdAt = maxOf(row.createdAt, createdAt))
+                } else row
+            }
+            return n
+        }
     }
 
     private fun repo(dao: FakeClipDao) = ClipRepository(dao, java.io.File(System.getProperty("java.io.tmpdir") ?: "."))
@@ -112,6 +127,20 @@ class ClipRepositoryTest {
         assertTrue(!repo.updateText(id, "   "))
         assertTrue(!repo.updateText(id, "same"))
         assertEquals("same", dao.rows.single().title)
+    }
+
+    @Test
+    fun textLookupIgnoresSourceSoLocalCaptureNeverDuplicatesTheHook() = runBlocking {
+        val dao = FakeClipDao()
+        val repo = repo(dao)
+        repo.ingest("text", "hi", "hi", "hi", "com.hooked", createdAt = 5)
+        assertTrue(repo.hasText("hi"))
+        assertTrue(!repo.hasText("other"))
+        assertEquals(5L, repo.newestCreatedAt())
+        assertTrue(repo.bumpText("hi", at = 50))
+        assertTrue(!repo.bumpText("other", at = 60))
+        assertEquals(1, dao.rows.size)
+        assertEquals(50L, dao.rows.single().createdAt)
     }
 
     @Test

@@ -37,4 +37,13 @@ object ClipTokens {
     val SheetPreviewMaxHeight: Dp = 200.dp
     val MarkWatermarkSize: Dp = 56.dp
     val StatusDot: Dp = 6.dp
+    val IconRow: Dp = 20.dp
+    val FocusRing: Dp = 2.dp
+
+    // Motion. docs/DESIGN.md section 6.
+    const val PressScale = 0.97f
+    const val PressDurationMs = 160
+    const val SwipeThreshold = 0.4f // fraction of row width
+    const val SwipeFlingDpPerMs = 0.11f
+    const val SwipeOverdrag = 0.3f // resistance past the threshold
 }

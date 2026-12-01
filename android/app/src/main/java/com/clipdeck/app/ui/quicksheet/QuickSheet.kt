@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.clipdeck.app.data.Clip
 import com.clipdeck.app.ui.components.IconPill
+import com.clipdeck.app.ui.components.SwapText
 import com.clipdeck.app.ui.icons.Symbol
 import com.clipdeck.app.ui.theme.ClipTokens
 import com.clipdeck.app.ui.theme.ClipdeckFonts
@@ -75,10 +76,9 @@ fun QuickSheet(
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
+                SwapText(
                     "${state.clips.take(SHEET_LIMIT).size} most recent",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontFamily = ClipdeckFonts.Mono,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -162,7 +162,7 @@ private fun QuickRow(clip: Clip, onCopy: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                listOfNotNull(clip.sourceLabel ?: clip.sourcePackage, "${clip.displayChars} chars").joinToString(" · "),
+                listOfNotNull(clip.sourceLabel ?: clip.sourcePackage, if (clip.kind == "image") null else "${clip.displayChars} chars").joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = ClipdeckFonts.Mono,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

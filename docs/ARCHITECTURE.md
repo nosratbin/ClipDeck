@@ -204,7 +204,8 @@ No `INTERNET`.
 Only for conveniences, never for capture:
 
 - Grant `SYSTEM_ALERT_WINDOW`: `appops set com.clipdeck.app SYSTEM_ALERT_WINDOW allow`.
-- Auto-paste: `input keyevent 279` after writing the clip.
+- Auto-paste (bubble quick sheet only): write the clip, `moveTaskToBack`, wait 400 ms for the previous app to regain focus, then `input keyevent 279`. In-app copies never paste: Clipdeck itself has focus.
+- Read copied images the app may not open itself: `content read --uri` or `cat`, URI allow-listed to shell-inert characters (`IngestProvider.rootReadCommand`), killed after 5 s.
 - Read Vector/module state for the status card (`ls /data/adb/modules`,
   `getprop`, `pm list packages`).
 
@@ -230,11 +231,21 @@ when `su` is absent.
 | Crash loop in system_server | Hook threw | `PROTECTIVE` mode swallows it; module logs |
 | Image missing | URI revoked before copy | Retry once, then store URI only |
 
-## 10. Fallbacks (post-v1)
+## 10. Fallbacks
 
 1. Classic Xposed entry in the same APK.
-2. Priv-app Magisk module with `READ_CLIPBOARD_IN_BACKGROUND`.
-3. Root poller (last resort; explicitly not the default).
+2. **Non-root manual capture (built).** Android lets only the focused app read
+   the clipboard, so `MainActivity.captureClipboard()` runs on window focus
+   (app, QS tile, bubble). It reads the free `primaryClipDescription` first and
+   only reads the content (which shows Android's paste toast) when the
+   timestamp is newer than `lastLocalClipAt` and no clip at least that new is
+   stored, after a 1.5 s grace so the hook wins on rooted phones.
+   `ingest/SaveActivity` handles `ACTION_SEND` (text, image) and
+   `ACTION_PROCESS_TEXT`. Both go through `LocalCapture.save`, which dedupes by
+   text across sources: focus reads skip known text, explicit saves bump it.
+   No background work, no polling.
+3. Priv-app Magisk module with `READ_CLIPBOARD_IN_BACKGROUND`.
+4. Root poller (last resort; explicitly not the default).
 
 ## 10. Built deltas (Phase 1 to 3)
 

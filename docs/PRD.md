@@ -49,7 +49,7 @@ overhead and zero delay.
 
 - Cloud sync or multi-device sync.
 - iOS / desktop.
-- Non-rooted devices (a fallback is planned for v1.1, see ROADMAP).
+- Automatic capture on non-rooted devices (Android forbids it). Non-root users get manual capture: on focus, share sheet, text selection.
 - Rich previews of every MIME type (PDFs, videos).
 - Automatic redaction of secrets. We flag them; the user decides.
 

@@ -1,6 +1,7 @@
 package com.clipdeck.app
 
 import android.Manifest
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -10,22 +11,24 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.clipdeck.app.ui.icons.AnimatedSymbol
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -33,10 +36,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,13 +47,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.clipdeck.app.ui.theme.raised
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.clipdeck.app.data.Clip
+import com.clipdeck.app.ingest.LocalCapture
 import com.clipdeck.app.ui.history.HistoryScreen
 import com.clipdeck.app.ui.history.HistoryViewModel
+import com.clipdeck.app.ui.icons.AnimatedSymbol
 import com.clipdeck.app.ui.insights.InsightsScreen
 import com.clipdeck.app.ui.insights.InsightsUiState
 import com.clipdeck.app.ui.pinned.PinnedScreen
@@ -64,8 +69,13 @@ import com.clipdeck.app.ui.settings.ThemeMode
 import com.clipdeck.app.ui.theme.ClipTokens
 import com.clipdeck.app.ui.theme.ClipdeckTheme
 import com.clipdeck.app.ui.theme.accentContentColor
+import com.clipdeck.app.ui.theme.raised
 import com.clipdeck.app.util.ClipActions
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,7 +89,43 @@ class MainActivity : ComponentActivity() {
         setContent { ClipdeckRoot() }
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) captureClipboard()
+    }
+
+    /**
+     * Non-root capture: only a focused app may read the clipboard, so save it whenever
+     * Clipdeck (app, QS tile, bubble) gains focus. Rooted phones already got it from the hook.
+     */
+    private fun captureClipboard() {
+        val container = (application as ClipdeckApplication).container
+        val clipboard = getSystemService(ClipboardManager::class.java) ?: return
+        // The description is free to read; the content read triggers Android's paste toast.
+        val stamp = clipboard.primaryClipDescription?.timestamp ?: return
+        if (stamp <= container.settingsStore.lastLocalClipAt) return
+        lifecycleScope.launch {
+            // Give the hook a moment to deliver a fresh copy first.
+            val wait = HOOK_GRACE_MS - (System.currentTimeMillis() - stamp)
+            if (wait > 0) delay(wait)
+            if (container.clipRepository.newestCreatedAt() >= stamp) {
+                container.settingsStore.lastLocalClipAt = stamp
+                return@launch
+            }
+            if (!hasWindowFocus()) return@launch
+            val clip = runCatching { clipboard.primaryClip }.getOrNull() ?: return@launch
+            container.settingsStore.lastLocalClipAt = stamp
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    LocalCapture.save(applicationContext, container.clipRepository, clip, sourcePackage = null, explicit = false)
+                }
+            }
+        }
+    }
+
     companion object {
+        private const val HOOK_GRACE_MS = 1500L
+
         const val EXTRA_QUICK = "com.clipdeck.app.extra.QUICK"
 
         /** Debug builds only: seeds one 1200-line clip for long-content QA. */
@@ -114,6 +160,14 @@ private fun ClipdeckRoot() {
     val activity = context as ComponentActivity
     var quickOpen by remember { mutableStateOf(activity.intent.getBooleanExtra(MainActivity.EXTRA_QUICK, false)) }
     LaunchedEffect(Unit) { activity.intent.removeExtra(MainActivity.EXTRA_QUICK) }
+    // The bubble reuses the running activity (SINGLE_TOP): reopen the sheet from each new intent.
+    DisposableEffect(activity) {
+        val listener = androidx.core.util.Consumer<Intent> { intent ->
+            if (intent.getBooleanExtra(MainActivity.EXTRA_QUICK, false)) quickOpen = true
+        }
+        activity.addOnNewIntentListener(listener)
+        onDispose { activity.removeOnNewIntentListener(listener) }
+    }
     LaunchedEffect(Unit) {
         val debuggable = (activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         if (debuggable && activity.intent.getBooleanExtra(MainActivity.EXTRA_SEED_LONG, false)) {
@@ -149,8 +203,13 @@ private fun ClipdeckRoot() {
         scope.launch { app.container.clipRepository.setPinned(clip.id, !clip.isPinned) }
     }
 
-    fun remove(clip: Clip) {
-        scope.launch { app.container.clipRepository.delete(clip.id) }
+    suspend fun remove(clip: Clip): Boolean = try {
+        app.container.clipRepository.delete(clip.id)
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        false
     }
 
     fun toggleBubble(enabled: Boolean) {
@@ -218,7 +277,15 @@ private fun ClipdeckRoot() {
                                     verticalArrangement = Arrangement.Center,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clickable { selectedTab = tab },
+                                        .fillMaxHeight()
+                                        // No ripple box: the icon FILL + colour change is the feedback (DESIGN.md §8).
+                                        .selectable(
+                                            selected = active,
+                                            interactionSource = null,
+                                            indication = null,
+                                            role = Role.Tab,
+                                            onClick = { selectedTab = tab },
+                                        ),
                                 ) {
                                     AnimatedSymbol(
                                         name = when (tab) {
@@ -251,13 +318,11 @@ private fun ClipdeckRoot() {
                     searchResults = searchResults,
                     modifier = contentModifier,
                     onQueryChange = historyViewModel::setQuery,
-                    onCopy = { clip, paste -> ClipActions.copy(context, clip, paste) },
+                    onCopy = { clip, quiet -> ClipActions.copy(context, clip, quiet = quiet) },
                     onShare = { ClipActions.share(context, it) },
                     onPin = ::pin,
                     onDelete = ::remove,
-                    onEdit = { clip, text ->
-                        scope.launch { app.container.clipRepository.updateText(clip.id, text) }
-                    },
+                    onEdit = { clip, text -> app.container.clipRepository.updateText(clip.id, text) },
                 )
                 Tab.INSIGHTS -> InsightsScreen(
                     state = InsightsUiState(
@@ -269,7 +334,7 @@ private fun ClipdeckRoot() {
                 Tab.PINNED -> PinnedScreen(
                     state = pinnedState,
                     modifier = contentModifier,
-                    onCopy = { ClipActions.copy(context, it, true) },
+                    onCopy = { ClipActions.copy(context, it) },
                     onUnpin = ::pin,
                     onBrowse = { selectedTab = Tab.HISTORY },
                 )
@@ -303,7 +368,14 @@ private fun ClipdeckRoot() {
             ) {
                 QuickSheet(
                     state = QuickSheetUiState(historyState.clips),
-                    onCopy = { clip -> ClipActions.copy(context, clip, true); quickOpen = false },
+                    onCopy = { clip ->
+                        quickOpen = false
+                        // Opened from the bubble over another app: hand focus back, then paste there.
+                        if (ClipActions.copy(context, clip, quiet = true)) {
+                            activity.moveTaskToBack(true)
+                            ClipActions.pasteIntoPreviousApp(context)
+                        }
+                    },
                 )
             }
         }
