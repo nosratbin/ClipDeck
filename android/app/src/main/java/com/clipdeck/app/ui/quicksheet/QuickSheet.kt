@@ -78,7 +78,7 @@ fun QuickSheet(
                 )
                 SwapText(
                     "${state.clips.take(SHEET_LIMIT).size} most recent",
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Nunito),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -164,7 +164,7 @@ private fun QuickRow(clip: Clip, onCopy: () -> Unit) {
             Text(
                 listOfNotNull(clip.sourceLabel ?: clip.sourcePackage, if (clip.kind == "image") null else "${clip.displayChars} chars").joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
-                fontFamily = ClipdeckFonts.Mono,
+                fontFamily = ClipdeckFonts.Nunito,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

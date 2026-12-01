@@ -134,7 +134,7 @@ fun InsightsScreen(
                         Text(
                             "last 7 days · local only",
                             style = MaterialTheme.typography.labelSmall,
-                            fontFamily = ClipdeckFonts.Mono,
+                            fontFamily = ClipdeckFonts.Nunito,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -157,7 +157,7 @@ fun InsightsScreen(
                         Text(
                             "${stats.thisWeek} / ${state.clips.size}",
                             style = MaterialTheme.typography.labelSmall,
-                            fontFamily = ClipdeckFonts.Mono,
+                            fontFamily = ClipdeckFonts.Nunito,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

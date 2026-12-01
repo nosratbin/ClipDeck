@@ -96,7 +96,7 @@ fun PinnedScreen(
                         Text(
                             "kept forever · never pruned",
                             style = MaterialTheme.typography.labelSmall,
-                            fontFamily = ClipdeckFonts.Mono,
+                            fontFamily = ClipdeckFonts.Nunito,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -121,7 +121,7 @@ fun PinnedScreen(
                             Text(
                                 "survives clear all and retention",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontFamily = ClipdeckFonts.Mono,
+                                fontFamily = ClipdeckFonts.Nunito,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -211,7 +211,7 @@ fun PinnedScreen(
                                 listOfNotNull(clip.sourceLabel ?: clip.sourcePackage, "${clip.displayChars} chars", formatBytes(clip.approxBytes))
                                     .joinToString(" · "),
                                 style = MaterialTheme.typography.labelSmall,
-                                fontFamily = ClipdeckFonts.Mono,
+                                fontFamily = ClipdeckFonts.Nunito,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,

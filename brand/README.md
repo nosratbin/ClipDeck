@@ -32,7 +32,7 @@ identical). Edit the script, never the outputs. See section 8 to rebuild.
 | `icon/clipdeck-maskable.svg` | Full-bleed square for platforms that crop (PWA, adaptive) |
 | `web/` | `favicon.svg` (small cut), `favicon.ico` (16/32/48), `favicon-16/32/48.png`, `apple-touch-icon.png`, `icon-192/512.png`, `maskable-512.png`, `site.webmanifest`, `head-snippet.html` |
 | `board/` | Presentation board (`clipdeck-board.html`, `slides/*.png`) and its `spec.json` |
-| `fonts/` | Fredoka Bold (wordmark) and Google Sans Code (app UI) |
+| `fonts/` | Fredoka Bold (wordmark) and Nunito (app UI + meta) |
 
 Android: `res/drawable/ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`
 (themed icon, small cut) and `clipdeck_mark.xml` (in-app `Mark`) come from the
@@ -79,7 +79,7 @@ kept apart on purpose.
 - Wordmark: **Fredoka Bold** (SIL OFL, logo use allowed), lowercase, tracking
   -8 units, outlined to paths. Never retype it; use the SVG.
 - App UI: Fredoka Regular for regular text, Fredoka Bold for titles;
-  Google Sans Code for timestamps, URLs, code and counts (see `docs/DESIGN.md`).
+  Nunito for timestamps, URLs, code and counts (see `docs/DESIGN.md`).
 
 ## 7. Don'ts
 

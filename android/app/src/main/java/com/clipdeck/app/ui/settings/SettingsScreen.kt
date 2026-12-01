@@ -120,7 +120,7 @@ fun SettingsScreen(
                     Text(
                         "capture · retention · backup",
                         style = MaterialTheme.typography.labelSmall,
-                        fontFamily = ClipdeckFonts.Mono,
+                        fontFamily = ClipdeckFonts.Nunito,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -139,7 +139,7 @@ fun SettingsScreen(
                     )
                     SwapText(
                         "$passing/${state.status.size}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Nunito),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -152,7 +152,7 @@ fun SettingsScreen(
                             Text(row.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                             SwapText(
                                 row.detail,
-                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Nunito),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -278,7 +278,7 @@ fun SettingsScreen(
                                 Text(
                                     pkg,
                                     style = MaterialTheme.typography.bodySmall,
-                                    fontFamily = ClipdeckFonts.Mono,
+                                    fontFamily = ClipdeckFonts.Nunito,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -305,7 +305,7 @@ fun SettingsScreen(
                         Text(
                             "zip · clips + images · no network",
                             style = MaterialTheme.typography.labelSmall,
-                            fontFamily = ClipdeckFonts.Mono,
+                            fontFamily = ClipdeckFonts.Nunito,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     },
@@ -339,7 +339,7 @@ private fun SettingToggle(
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
             SwapText(
                 detail,
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = ClipdeckFonts.Mono),
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = ClipdeckFonts.Nunito),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

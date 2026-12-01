@@ -91,12 +91,12 @@ fun OnboardingScreen(
                     Text(
                         "clipdeck",
                         style = MaterialTheme.typography.titleSmall,
-                        fontFamily = ClipdeckFonts.Mono,
+                        fontFamily = ClipdeckFonts.Nunito,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     SwapText(
                         "STEP ${index + 1} OF ${STEPS.size} · LOCAL ONLY",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Nunito),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -174,7 +174,7 @@ fun OnboardingScreen(
             Text(
                 "Change any of this later in Settings.",
                 style = MaterialTheme.typography.labelSmall,
-                fontFamily = ClipdeckFonts.Mono,
+                fontFamily = ClipdeckFonts.Nunito,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

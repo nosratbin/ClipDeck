@@ -122,7 +122,7 @@ fun ClipDetailSheet(
     }
     // A fresh scroll position per clip, so a long clip never opens mid-content.
     val bodyScroll = remember(clip.id) { ScrollState(0) }
-    val mono = clip.kind == "link" || clip.kind == "code"
+    val useNunito = clip.kind == "link" || clip.kind == "code"
     val content = clipContent(clip)
     // Only long clips, images (or the editor) need the full-height scroll region,
     // so the action bar stays on screen under a tall screenshot.
@@ -154,13 +154,13 @@ fun ClipDetailSheet(
                 Column(modifier = Modifier.weight(1f)) {
                     SwapText(
                         if (editing) "EDITING · ${kindLabel(clip.kind).uppercase()}" else kindLabel(clip.kind).uppercase(),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Nunito),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         "${relativeTime(clip.createdAt)} · ${clip.sourceLabel ?: clip.sourcePackage ?: "unknown app"}",
                         style = MaterialTheme.typography.labelSmall,
-                        fontFamily = ClipdeckFonts.Mono,
+                        fontFamily = ClipdeckFonts.Nunito,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -187,7 +187,7 @@ fun ClipDetailSheet(
                         onValueChange = { draft = it },
                         textStyle = MaterialTheme.typography.bodyMedium.copy(
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontFamily = if (mono) ClipdeckFonts.Mono else null,
+                            fontFamily = if (useNunito) ClipdeckFonts.Nunito else null,
                         ),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         modifier = Modifier.fillMaxWidth(),
@@ -195,7 +195,7 @@ fun ClipDetailSheet(
                     Text(
                         "${draft.length} chars",
                         style = MaterialTheme.typography.labelSmall,
-                        fontFamily = ClipdeckFonts.Mono,
+                        fontFamily = ClipdeckFonts.Nunito,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = ClipTokens.SpacingSm),
                     )
@@ -210,7 +210,7 @@ fun ClipDetailSheet(
                     Text(
                         clip.title,
                         style = MaterialTheme.typography.titleLarge,
-                        fontFamily = if (mono) ClipdeckFonts.Mono else null,
+                        fontFamily = if (useNunito) ClipdeckFonts.Nunito else null,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -233,7 +233,7 @@ fun ClipDetailSheet(
                                 Text(
                                     content,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    fontFamily = if (mono) ClipdeckFonts.Mono else null,
+                                    fontFamily = if (useNunito) ClipdeckFonts.Nunito else null,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
@@ -526,7 +526,7 @@ private fun DetailStat(label: String, value: String) {
         Text(
             value,
             style = MaterialTheme.typography.labelLarge,
-            fontFamily = ClipdeckFonts.Mono,
+            fontFamily = ClipdeckFonts.Nunito,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

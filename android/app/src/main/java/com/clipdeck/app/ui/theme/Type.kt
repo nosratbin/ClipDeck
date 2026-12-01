@@ -8,26 +8,25 @@ import androidx.compose.ui.text.font.FontWeight
 import com.clipdeck.app.R
 
 /**
- * Sans is Fredoka (OFL), the wordmark's family: every UI text.
- * Mono is the bundled Google Sans Code: timestamps, URLs, code, counts and meta.
+ * Sans is Fredoka (OFL), the wordmark's family, for general UI text.
+ * Nunito is bundled for timestamps, URLs, code, counts and meta.
  * docs/DESIGN.md section 3.
  */
 object ClipdeckFonts {
-    // Two static cuts: 500 falls back to Regular, 600 to Bold.
     val Sans = FontFamily(
         Font(R.font.fredoka_regular, FontWeight.Normal),
         Font(R.font.fredoka_bold, FontWeight.Bold),
     )
-    val Mono = FontFamily(
-        Font(R.font.google_sans_code_regular, FontWeight.Normal),
-        Font(R.font.google_sans_code_medium, FontWeight.Medium),
-        Font(R.font.google_sans_code_semibold, FontWeight.SemiBold),
+    // 500 falls back to Regular, and 600 to Bold.
+    val Nunito = FontFamily(
+        Font(R.font.nunito_regular, FontWeight.Normal),
+        Font(R.font.nunito_bold, FontWeight.Bold),
     )
 }
 
 private fun TextStyle.sans() = copy(fontFamily = ClipdeckFonts.Sans)
 
-/** Material 3 defaults with Fredoka; styles that set their own family (mono, symbols) keep it. */
+/** Material 3 defaults with Fredoka; styles that set Nunito or symbols keep their own family. */
 val ClipdeckTypography = Typography().run {
     Typography(
         displayLarge = displayLarge.sans(),

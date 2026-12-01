@@ -91,7 +91,7 @@ fun SectionLabel(
             Text(
                 trailing,
                 style = MaterialTheme.typography.labelSmall,
-                fontFamily = ClipdeckFonts.Mono,
+                fontFamily = ClipdeckFonts.Nunito,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -112,7 +112,7 @@ fun IconPill(icon: String, text: String, modifier: Modifier = Modifier) {
         Symbol(icon, size = ClipTokens.SpacingMd + ClipTokens.SpacingXs, tint = accentContentColor())
         SwapText(
             text,
-            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
+            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Nunito),
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
@@ -219,7 +219,7 @@ fun WeekBarChart(days: List<DayCount>, modifier: Modifier = Modifier) {
                     Text(
                         day.day.toString(),
                         style = MaterialTheme.typography.labelSmall,
-                        fontFamily = ClipdeckFonts.Mono,
+                        fontFamily = ClipdeckFonts.Nunito,
                         color = if (day.isToday) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -246,7 +246,7 @@ fun MetricBar(
             Text(
                 value.toString(),
                 style = MaterialTheme.typography.labelSmall,
-                fontFamily = ClipdeckFonts.Mono,
+                fontFamily = ClipdeckFonts.Nunito,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
@@ -268,7 +268,7 @@ fun MetricBar(
     }
 }
 
-/** Big number, caption, mono footnote. */
+/** Big number, caption, Nunito footnote. */
 @Composable
 fun StatTile(
     value: String,
@@ -287,7 +287,7 @@ fun StatTile(
         Text(
             caption,
             style = MaterialTheme.typography.labelSmall,
-            fontFamily = ClipdeckFonts.Mono,
+            fontFamily = ClipdeckFonts.Nunito,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

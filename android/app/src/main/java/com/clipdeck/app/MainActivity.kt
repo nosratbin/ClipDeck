@@ -56,6 +56,7 @@ import com.clipdeck.app.data.Clip
 import com.clipdeck.app.ingest.LocalCapture
 import com.clipdeck.app.ui.history.HistoryScreen
 import com.clipdeck.app.ui.history.HistoryViewModel
+import com.clipdeck.app.ui.icons.AnimatedEqualizerSymbol
 import com.clipdeck.app.ui.icons.AnimatedSymbol
 import com.clipdeck.app.ui.insights.InsightsScreen
 import com.clipdeck.app.ui.insights.InsightsUiState
@@ -133,7 +134,12 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Tab(val label: String) { HISTORY("History"), INSIGHTS("Insights"), PINNED("Pinned"), SETTINGS("Settings") }
+private enum class Tab(val label: String, val symbol: String?) {
+    HISTORY("History", "schedule"),
+    INSIGHTS("Insights", null),
+    PINNED("Pinned", "push_pin"),
+    SETTINGS("Settings", "settings"),
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -287,18 +293,25 @@ private fun ClipdeckRoot() {
                                             onClick = { selectedTab = tab },
                                         ),
                                 ) {
-                                    AnimatedSymbol(
-                                        name = when (tab) {
-                                            Tab.HISTORY -> "schedule"
-                                            Tab.INSIGHTS -> "insights"
-                                            Tab.PINNED -> "push_pin"
-                                            Tab.SETTINGS -> "settings"
-                                        },
-                                        active = active,
-                                        size = ClipTokens.SpacingXl,
-                                        activeTint = accentContentColor(),
-                                        inactiveTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                                    val iconTint = accentContentColor()
+                                    val inactiveIconTint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    val symbol = tab.symbol
+                                    if (symbol == null) {
+                                        AnimatedEqualizerSymbol(
+                                            active = active,
+                                            size = ClipTokens.SpacingXl,
+                                            activeTint = iconTint,
+                                            inactiveTint = inactiveIconTint,
+                                        )
+                                    } else {
+                                        AnimatedSymbol(
+                                            name = symbol,
+                                            active = active,
+                                            size = ClipTokens.SpacingXl,
+                                            activeTint = iconTint,
+                                            inactiveTint = inactiveIconTint,
+                                        )
+                                    }
                                     Text(
                                         tab.label,
                                         style = MaterialTheme.typography.labelSmall,

@@ -4,12 +4,15 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -79,4 +82,22 @@ fun AnimatedSymbol(
     val fill by animateFloatAsState(if (active) 1f else 0f, animationSpec = fillSpec, label = "symbol-fill")
     val tint by animateColorAsState(if (active) activeTint else inactiveTint, animationSpec = colorSpec, label = "symbol-tint")
     Symbol(name = name, modifier = modifier, fill = fill, size = size, tint = tint)
+}
+
+@Composable
+fun AnimatedEqualizerSymbol(
+    active: Boolean,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+    activeTint: Color,
+    inactiveTint: Color,
+) {
+    val colorSpec = spring<Color>(stiffness = Spring.StiffnessMedium, dampingRatio = 0.6f)
+    val tint by animateColorAsState(if (active) activeTint else inactiveTint, animationSpec = colorSpec, label = "equalizer-tint")
+    Icon(
+        painter = painterResource(R.drawable.equalizer_24),
+        contentDescription = null,
+        modifier = modifier.size(size),
+        tint = tint,
+    )
 }

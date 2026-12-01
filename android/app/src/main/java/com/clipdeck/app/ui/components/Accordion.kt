@@ -45,7 +45,7 @@ import com.clipdeck.app.ui.theme.ClipTokens
 import com.clipdeck.app.ui.theme.ClipdeckFonts
 import com.clipdeck.app.ui.theme.raised
 
-/** One row of an [Accordion]. [trailing] is a short mono summary that rolls when it changes. */
+/** One row of an [Accordion]. [trailing] is a short meta summary that rolls when it changes. */
 class AccordionItem(
     val id: String,
     val title: String,
@@ -149,7 +149,7 @@ private fun AccordionRow(
                 Spacer(Modifier.width(ClipTokens.SpacingSm))
                 SwapText(
                     it,
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Nunito),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

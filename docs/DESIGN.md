@@ -83,12 +83,12 @@ defaults to Dark.
 
 ## 3. Typography
 
-Two families, four sizes, two weights (500, 600). No network.
+Two families, four sizes, static Regular and Bold font files. No network.
 
-- **Mono:** Google Sans Code, bundled from `brand/fonts` into `res/font` and
-exposed as `ClipdeckFonts.Mono` (`ui/theme/Type.kt`). Every timestamp, URL,
-code body, count and meta line uses it. No `FontFamily.Monospace` anywhere -
-the platform monospace is not the brand font.
+- **Nunito:** Regular and Bold cuts, bundled from `brand/fonts` into `res/font`
+and exposed as `ClipdeckFonts.Nunito` (`ui/theme/Type.kt`). Weight 500 renders
+as Regular and 600 as Bold. Every timestamp, URL, code body, count and meta
+line uses it.
 - **Sans:** Fredoka (SIL OFL), the wordmark's family: Regular and Bold only,
 bundled as `res/font/fredoka_regular.ttf` / `fredoka_bold.ttf` from
 `brand/fonts` and exposed as `ClipdeckFonts.Sans`. Weight 500 renders as
@@ -101,32 +101,33 @@ style, so plain `Text` gets it too.
 | `title` | Fredoka | 17 / 24 | 600 | Row headline, section |
 | `body` | Fredoka | 14 / 20 | 400 | Content, descriptions |
 | `label` | Fredoka | 12 / 16 | 500 | Chips, buttons, meta |
-| `mono` | Google Sans Code | 12 / 16 | 400 | Timestamps, URLs, code, counts |
+| `meta` | Nunito | 12 / 16 | 400 | Timestamps, URLs, code, counts |
 
 Rules: never more than two lines in a row preview. Truncate with ellipsis at the
-end, never in the middle. Numbers in the display style use `mono` tabular
-figures.
+end, never in the middle. Numbers in the display style use Nunito figures.
 
 ## 4. Icons
 
-One family only: **Material Symbols Rounded**, the variable font that ships in
-Material 3. Bundled as an asset (`res/font/material_symbols_rounded.ttf`) so it
-works offline. Google's icon set is the source; nobody draws icons by hand and
-no emoji ever stands in for an icon - not in rows, not in toasts, not in
-settings, not in the empty states.
+The icon family is **Material Symbols Rounded**, the variable font that ships
+in Material 3. Bundled as an asset (`res/font/material_symbols_rounded.ttf`) so
+it works offline. The Insights nav icon is the outlined `equalizer` vector in
+`res/drawable/equalizer_24.xml`. Google's icon set is the source; nobody draws
+icons by hand and no emoji ever stands in for an icon - not in rows, not in
+toasts, not in settings, not in the empty states.
 
 | Where | Glyph | Notes |
 |---|---|---|
 | Row type | `description`, `link`, `image`, `code`, `open_in_new` | 20 dp, `onSurfaceVariant` |
-| Nav | `schedule` (History), `push_pin` (Pinned), `settings` | 22 dp, filled when active |
+| Nav | `schedule` (History), `equalizer` (Insights), `push_pin` (Pinned), `settings` | 22 dp; variable-font icons fill when active |
 | Actions | `content_copy`, `content_paste`, `ios_share`, `push_pin`, `delete` | 18 dp |
 | Status | `check_circle`, `warning`, `error`, `lock`, `wifi_off` | 16 dp |
 | Bubble / tile | `content_copy`, `add` | 24 dp |
 
 Rules:
 
-- The `FILL` axis *is* the state axis: `0` default, `1` for active nav,
-  pinned, and a successful capture. Never fake fill with a different asset.
+- The `FILL` axis *is* the state axis for variable-font icons: `0` default,
+  `1` for active nav, pinned, and a successful capture. Never fake fill with a
+  different asset.
 - Weight 400; 600 only where an icon sits next to semibold text at 20 sp+.
 - Optical size (`opsz`) equals the rendered dp size. Grade 0.
 - Every icon has a `contentDescription`; decorative ones use `null`.
@@ -222,9 +223,9 @@ is `8` dp; inside a card `16` dp.
 - `SectionCard`: `20` dp radius, `surfaceContainerLow`, hairline border,
   `ElevationCard` shadow, `16` dp inner padding. Every settings group and
 dashboard block sits in one.
-- `StatTile`: `display` number in semibold, `body` label, `mono` caption. Two
+- `StatTile`: `display` number in semibold, `body` label, `meta` caption. Two
   per row with `8` dp between them.
-- `SectionLabel`: uppercase `label` in `onSurfaceVariant`, optional `mono`
+- `SectionLabel`: uppercase `label` in `onSurfaceVariant`, optional `meta`
   trailing count.
 
 ### Week chart
@@ -236,7 +237,7 @@ a 14 % floor so a single capture is visible. A day with no captures shows the
 bare track.
 
 ### MetricBar
-Kind label and mono count over an `8` dp `full`-radius track;
+Kind label and meta count over an `8` dp `full`-radius track;
 the filled portion is `primary`. One row per clip kind that appeared this week.
 
 ### ClipRow
@@ -248,9 +249,9 @@ the filled portion is `primary`. One row per clip kind that appeared this week.
   char count in the meta. The detail sheet shows the full image (fit width,
   `RadiusCard`) in place of the text card, and has no Edit action. Copy and
   Share send the stored picture, not the source app's URI.
-- Preview: `title` for one line, `body` for the second; `mono` if the content
+- Preview: `title` for one line, `body` for the second; `meta` if the content
   is a URL or code.
-- Meta: `mono` 12 sp, `onSurfaceVariant`: `app · 2m ago · 240 B`.
+- Meta: `meta` 12 sp, `onSurfaceVariant`: `app · 2m ago · 240 B`.
 - Trailing: pin dot (accent, 6 dp) when pinned; sensitive lock glyph.
 - Swipe right → copy; swipe left → pin / unpin. Delete is not on a swipe: it
   lives in the detail sheet, one deliberate tap away. Threshold and motion as
@@ -279,13 +280,13 @@ Debounce 200 ms. Recent queries as suggestion chips when empty.
 ### Detail sheet
 28 dp top corners, drag handle, app background so the cards inside keep the
 dashboard elevation step. Opens fully expanded. Order:
-1. Header: kind tile, `mono` "KIND" + "2h ago · source", pin pill if pinned.
-2. Title, `title` size, `mono` when the clip is a link or code.
+1. Header: kind tile, `meta` "KIND" + "2h ago · source", pin pill if pinned.
+2. Title, `title` size, `meta` when the clip is a link or code.
 3. Body: the only scrolling region, height capped by the sheet. Selectable text
    with no line limit, so a 1000-line clip scrolls inside the card while the
    header and actions stay put. Hidden when the content equals the title.
 4. Metrics card: Characters, Size (binary clips only), Source, Captured -
-   label left, `mono` value right, hairline dividers.
+   label left, `meta` value right, hairline dividers.
 5. Pinned action bar: a full-width filled Copy button, then four equal tonal
    actions: Edit, Pin/Unpin, Share, Delete (error ink).
 6. Copy and Save are stateful buttons: idle → (loading) → success / error, in
@@ -320,7 +321,7 @@ failing row opens the exact fix.
 ### Accordion
 A stack of rows that reads as one card (`surfaceContainerLow`, hairline,
 `RadiusCard` at the ends, square joins). Row: optional leading icon or dot,
-`titleSmall` title, mono trailing summary (a SwapText, so it rolls when the
+`titleSmall` title, meta trailing summary (a SwapText, so it rolls when the
 value changes), chevron. Opening a row lifts it out: it gets its own
 `RadiusCard` corners and a `SpacingMd` gap above and below, and its neighbours
 round off where they were joined. Height, gap, corners and the 180° chevron turn
@@ -344,7 +345,7 @@ nothing captured → no CTA (the action is copying in another app).
 
 | Screen | Contents |
 |---|---|
-| History | Clips only: header with counts, search, chips, date groups (uppercase label + mono count) and clip cards. Each count appears once: no extra "total" label. No charts. |
+| History | Clips only: header with counts, search, chips, date groups (uppercase label + meta count) and clip cards. Each count appears once: no extra "total" label. No charts. |
 | Insights | The dashboard: 7-day capture chart, weekly headline with accent numbers and kind bars, today / best day / kept / pinned tiles, all-time kind mix |
 | Search | Full-screen, keyboard up, recent chips, results |
 | Pinned | Header, hero card with the pinned count, stat tiles (oldest pin, pinned bytes), pinned cards with Copy/Unpin; empty state = 12 % mark watermark + Browse history |

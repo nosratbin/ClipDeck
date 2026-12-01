@@ -226,7 +226,7 @@ fun HistoryScreen(
                         )
                         SwapText(
                             "${state.clips.size} clips · ${state.pinnedCount} pinned",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Mono),
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ClipdeckFonts.Nunito),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -502,7 +502,7 @@ private fun ClipRow(
                 Text(
                     clip.title,
                     style = MaterialTheme.typography.titleSmall,
-                    fontFamily = if (clip.kind == "link" || clip.kind == "code") ClipdeckFonts.Mono else ClipdeckFonts.Sans,
+                    fontFamily = if (clip.kind == "link" || clip.kind == "code") ClipdeckFonts.Nunito else ClipdeckFonts.Sans,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -518,7 +518,7 @@ private fun ClipRow(
                         if (clip.kind == "image") null else "${clip.displayChars} chars",
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
-                    fontFamily = ClipdeckFonts.Mono,
+                    fontFamily = ClipdeckFonts.Nunito,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
